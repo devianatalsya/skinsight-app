@@ -7,6 +7,7 @@ import '../widgets/blob_background.dart';
 import '../widgets/floating_nav_bar.dart';
 import '../widgets/shared_widgets.dart';
 import 'skin_type_page.dart';
+import 'scanner_page.dart';
 import 'history_page.dart';
 import 'faq_page.dart';
 
@@ -28,10 +29,19 @@ class _HomePageState extends State<HomePage> {
         index: _navIndex,
         children: [
           _HomeContent(
-            onScanTap: () {},
+            onScanTap: () => setState(() => _navIndex = 1),
             onHowItWorksTap: () => setState(() => _navIndex = 3),
           ),
-          SkinTypePage(onContinue: (_) {}, isEmbedded: true),
+          SkinTypePage(
+            onContinue: (skinType) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ScannerPage(skinType: skinType),
+                ),
+              );
+            },
+            isEmbedded: true,
+          ),
           const HistoryPageContent(),
           const FaqPage(),
         ],
