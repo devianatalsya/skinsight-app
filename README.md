@@ -35,7 +35,8 @@ SkinSight tidak memberikan diagnosis medis maupun klaim keamanan mutlak, melaink
 
 - **Beranda (_Home_)**: Tampilan minimalis dengan animasi _organic blob_, logo SkinSight, serta akses cepat ke pemindaian atau halaman FAQ.
 - **Pemilihan Jenis Kulit**: Mendukung pilihan kulit **Berminyak**, **Kering**, **Kombinasi**, **Sensitif**, dan **Normal**.
-- **Pemindai (_Scanner_)**: Pemilihan foto dari galeri/file beserta pratinjau gambar, tombol ulangi, dan pemicu analisis.
+- **Pemindai (_Scanner_)**: Pengambilan foto langsung melalui kamera (`image_picker`) maupun pemilihan file gambar dari galeri (`file_picker`) beserta pratinjau gambar, tombol ulangi, dan pemicu analisis.
+- **Desain & Animasi**: Sistem desain terpusat (`AppColors`, `AppSpacing`, `AppTheme`) dengan animasi transisi `RevealOnAppear` dan bilah navigasi melayang (`FloatingNavBar`).
 - **Progres OCR & Analisis**: Indikator progres bertahap (`Membaca komposisi...`, `Memeriksa kecocokan...`, `Sebentar lagi...`).
 - **Hasil Analisis**: Ringkasan status (`Aman dicoba`, `Waspada`, `Perlu diperhatikan`), konteks jenis kulit, kartu bahan yang perlu diperhatikan, disclaimer non-medis, serta daftar seluruh bahan yang terdeteksi.
 - **Detail Bahan**: Menampilkan kategori, potensi perhatian, alasan pentingnya bahan, kecocokan kulit, catatan, dan sumber referensi dari basis pengetahuan lokal.
@@ -73,6 +74,7 @@ Dependensi pada `pubspec.yaml`:
 - `file_picker: ^8.1.2`
 - `path_provider: ^2.1.6`
 - `google_fonts: ^9.0.0`
+- `image_picker: ^1.2.4`
 - `flutter_test` (dev)
 - `flutter_lints: ^6.0.0` (dev)
 
@@ -90,6 +92,7 @@ lib/
   core/
     constants/
       app_colors.dart              # Palet warna pastel digital wellness
+      app_spacing.dart             # Token jarak, radius sudut, dan elevasi
       app_strings.dart             # Teks UI & pesan error berbahasa Indonesia
     theme/
       app_theme.dart               # Tema Material 3 (Outfit & Reenie Beanie)
@@ -126,7 +129,7 @@ lib/
       api_key_sheet.dart           # Bottom sheet pengaturan API key Gemini lokal
       blob_background.dart
       floating_nav_bar.dart
-      shared_widgets.dart
+      shared_widgets.dart          # RevealOnAppear, tombol, & komponen UI bersama
   services/
     ai/
       ai_service.dart
@@ -140,6 +143,8 @@ lib/
       proxy_ocr_service.dart
     service_locator.dart           # Pemilihan provider AI & OCR
   main.dart
+test/
+  widget_test.dart                 # Pengujian widget, normalisasi, dan controller
 ```
 
 ## 9. Arsitektur Aplikasi
@@ -158,7 +163,7 @@ Presentation (Pages & Widgets)
 
 ## 10. Alur OCR & Analisis Bahan
 
-1. Pengguna memilih foto komposisi pada `ScannerPage` menggunakan `file_picker`.
+1. Pengguna mengambil foto komposisi menggunakan kamera (`image_picker`) atau memilih gambar dari galeri/file (`file_picker`) pada `ScannerPage`.
 2. `ScanController.analyze()` mengirim path gambar ke `OcrService.extractText(imagePath)`.
 3. `IngredientNormalizer.normalize(rawText)` membersihkan awalan umum (seperti `Ingredients:`, `INCI Name:`, `Komposisi:`), menormalisasi pemisah (`,`, `;`, `/`, bullet, baris baru), dan menghasilkan `List<String>`.
 4. `ScanController` mengirim daftar bahan yang telah dinormalisasi beserta `SkinType` ke `AIService.analyzeIngredients()`.
@@ -211,6 +216,7 @@ Presentation (Pages & Widgets)
 - API key ditolak -> `"API key Gemini tidak valid atau ditolak."`
 - Batas kuota API tercapai -> `"Batas penggunaan API tercapai. Coba lagi nanti."`
 - Izin akses foto ditolak -> `"Izin akses foto ditolak."`
+- Kamera tidak tersedia -> `"Kamera tidak tersedia di perangkat ini. Silakan pilih dari galeri."`
 - Waktu permintaan habis -> `"Waktu permintaan habis. Coba lagi."`
 - Format respons AI tidak valid -> `"Format respons AI tidak valid."`
 - Layanan AI tidak tersedia -> `"Analisis AI sedang tidak tersedia saat ini."`
