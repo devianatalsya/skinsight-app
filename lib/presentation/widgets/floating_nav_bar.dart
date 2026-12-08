@@ -1,18 +1,17 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8e6333fa1c3dab72e23dd3cec77534c16d2e5999
 import '../../core/constants/app_colors.dart';
-import '../../core/constants/app_strings.dart';
 
 class BottomNavItem {
-  final String label;
   final IconData icon;
   final IconData activeIcon;
 
-  const BottomNavItem({
-    required this.label,
-    required this.icon,
-    required this.activeIcon,
-  });
+  const BottomNavItem({required this.icon, required this.activeIcon});
 }
 
 class FloatingNavBar extends StatelessWidget {
@@ -26,23 +25,16 @@ class FloatingNavBar extends StatelessWidget {
   });
 
   static const _items = [
+    BottomNavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded),
     BottomNavItem(
-      label: AppStrings.navHome,
-      icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
-    ),
-    BottomNavItem(
-      label: AppStrings.navScan,
       icon: Icons.document_scanner_outlined,
       activeIcon: Icons.document_scanner_rounded,
     ),
     BottomNavItem(
-      label: AppStrings.navHistory,
       icon: Icons.history_outlined,
       activeIcon: Icons.history_rounded,
     ),
     BottomNavItem(
-      label: AppStrings.navFaq,
       icon: Icons.help_outline_rounded,
       activeIcon: Icons.help_rounded,
     ),
@@ -74,6 +66,7 @@ class FloatingNavBar extends StatelessWidget {
               ],
             ),
             child: Row(
+<<<<<<< HEAD
               children: [
                 ...List.generate(_items.length, (index) {
                   final item = _items[index];
@@ -111,6 +104,39 @@ class FloatingNavBar extends StatelessWidget {
                   );
                 }),
               ],
+=======
+              children: List.generate(_items.length, (index) {
+                final item = _items[index];
+                final isActive = index == currentIndex;
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () => onTap(index),
+                    behavior: HitTestBehavior.opaque,
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 2,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? AppColors.darkText
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          isActive ? item.activeIcon : item.icon,
+                          color: isActive
+                              ? AppColors.white
+                              : AppColors.mutedText,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+>>>>>>> 8e6333fa1c3dab72e23dd3cec77534c16d2e5999
             ),
           ),
         ),
