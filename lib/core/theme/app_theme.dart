@@ -20,8 +20,6 @@ class AppTheme {
       );
 
   static ThemeData get lightTheme {
-    final baseTextTheme = GoogleFonts.outfitTextTheme();
-
     return ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.background,
@@ -39,7 +37,7 @@ class AppTheme {
         onSurfaceVariant: AppColors.mutedText,
       ),
       fontFamily: GoogleFonts.outfit().fontFamily,
-      textTheme: baseTextTheme.copyWith(
+      textTheme: TextTheme(
         displayLarge: GoogleFonts.outfit(
           fontSize: 48,
           fontWeight: FontWeight.w700,
