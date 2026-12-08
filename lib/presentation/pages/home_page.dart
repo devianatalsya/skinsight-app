@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
-import '../../services/service_locator.dart';
-import '../widgets/api_key_sheet.dart';
 import '../widgets/blob_background.dart';
 import '../widgets/floating_nav_bar.dart';
 import '../widgets/shared_widgets.dart';
@@ -29,13 +28,10 @@ class _HomePageState extends State<HomePage> {
         index: _navIndex,
         children: [
           _HomeContent(
-            onScanTap: () => setState(() => _navIndex = 1),
+            onScanTap: () {},
             onHowItWorksTap: () => setState(() => _navIndex = 3),
           ),
-          SkinTypePage(
-            onContinue: (_) {},
-            isEmbedded: true,
-          ),
+          SkinTypePage(onContinue: (_) {}, isEmbedded: true),
           const HistoryPageContent(),
           const FaqPage(),
         ],
@@ -52,10 +48,7 @@ class _HomeContent extends StatelessWidget {
   final VoidCallback onScanTap;
   final VoidCallback onHowItWorksTap;
 
-  const _HomeContent({
-    required this.onScanTap,
-    required this.onHowItWorksTap,
-  });
+  const _HomeContent({required this.onScanTap, required this.onHowItWorksTap});
 
   @override
   Widget build(BuildContext context) {
@@ -69,139 +62,109 @@ class _HomeContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 48),
-              // Brand mark & optional API key setup button
-              RevealOnAppear(
-                delay: const Duration(milliseconds: 100),
-                child: Row(
-                  children: [
-                    Image.asset(
-                      'assets/images/skinsight_logo.png',
-                      height: 26,
-                      fit: BoxFit.contain,
-                      semanticLabel: AppStrings.appName,
-                    ),
-                    const Spacer(),
-                    if (!ServiceLocator.isUsingProxy)
-                      IconButton(
-                        onPressed: () => showApiKeySheet(context),
-                        icon: const Icon(
-                          Icons.key_outlined,
-                          size: 20,
-                          color: AppColors.mutedText,
-                        ),
-                        tooltip: AppStrings.configureApiKey,
-                      ),
-                  ],
-                ),
+              // Brand mark
+              Image.asset(
+                'assets/images/skinsight_logo.png',
+                height: 26,
+                fit: BoxFit.contain,
+                semanticLabel: AppStrings.appName,
               ),
               const SizedBox(height: 64),
               // Hero headline
-              RevealOnAppear(
-                delay: const Duration(milliseconds: 200),
-                child: RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: AppStrings.homeHeadline1,
-                        style: GoogleFonts.outfit(
-                          fontSize: 44,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.darkText,
-                          letterSpacing: -1.5,
-                          height: 1.12,
-                        ),
+              RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: AppStrings.homeHeadline1,
+                      style: GoogleFonts.outfit(
+                        fontSize: 44,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.darkText,
+                        letterSpacing: -1.5,
+                        height: 1.12,
                       ),
-                      TextSpan(
-                        text: AppStrings.homeHeadlineAccent,
-                        style: GoogleFonts.reenieBeanie(
-                          fontSize: 52,
-                          color: AppColors.darkText,
-                          height: 1.05,
-                        ),
+                    ),
+                    TextSpan(
+                      text: AppStrings.homeHeadlineAccent,
+                      style: GoogleFonts.reenieBeanie(
+                        fontSize: 52,
+                        color: AppColors.darkText,
+                        height: 1.05,
                       ),
-                      TextSpan(
-                        text: AppStrings.homeHeadline2,
-                        style: GoogleFonts.outfit(
-                          fontSize: 44,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.darkText,
-                          letterSpacing: -1.5,
-                          height: 1.12,
-                        ),
+                    ),
+                    TextSpan(
+                      text: AppStrings.homeHeadline2,
+                      style: GoogleFonts.outfit(
+                        fontSize: 44,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.darkText,
+                        letterSpacing: -1.5,
+                        height: 1.12,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
-              RevealOnAppear(
-                delay: const Duration(milliseconds: 350),
-                child: Text(
-                  AppStrings.homeSubheadline,
-                  style: GoogleFonts.outfit(
-                    fontSize: 16,
-                    color: AppColors.mutedText,
-                    height: 1.5,
-                  ),
+              Text(
+                AppStrings.homeSubheadline,
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  color: AppColors.mutedText,
+                  height: 1.5,
                 ),
               ),
               const SizedBox(height: 44),
-              RevealOnAppear(
-                delay: const Duration(milliseconds: 450),
-                child: SoftButton(
-                  onPressed: onScanTap,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.document_scanner_outlined,
-                          size: 18, color: AppColors.white),
-                      const SizedBox(width: 10),
-                      Text(
-                        AppStrings.homeCta,
-                        style: GoogleFonts.outfit(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.white,
-                        ),
+              SoftButton(
+                onPressed: onScanTap,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.document_scanner_outlined,
+                      size: 18,
+                      color: AppColors.white,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      AppStrings.homeCta,
+                      style: GoogleFonts.outfit(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.white,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
-              RevealOnAppear(
-                delay: const Duration(milliseconds: 500),
-                child: SoftButton(
-                  onPressed: onHowItWorksTap,
-                  outlined: true,
-                  child: Text(
-                    AppStrings.homeCtaSecondary,
-                    style: GoogleFonts.outfit(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.darkText,
-                    ),
+              SoftButton(
+                onPressed: onHowItWorksTap,
+                outlined: true,
+                child: Text(
+                  AppStrings.homeCtaSecondary,
+                  style: GoogleFonts.outfit(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.darkText,
                   ),
                 ),
               ),
               const SizedBox(height: 48),
-              const RevealOnAppear(
-                delay: Duration(milliseconds: 600),
-                child: Row(
-                  children: [
-                    _InfoPill(
-                      icon: Icons.shield_outlined,
-                      text: 'Cek keamanan bahan',
-                      color: AppColors.sage,
-                    ),
-                    SizedBox(width: 10),
-                    _InfoPill(
-                      icon: Icons.face_outlined,
-                      text: 'Sesuai jenis kulit',
-                      color: AppColors.lavender,
-                    ),
-                  ],
-                ),
+              const Row(
+                children: [
+                  _InfoPill(
+                    icon: Icons.shield_outlined,
+                    text: 'Cek keamanan bahan',
+                    color: AppColors.sage,
+                  ),
+                  SizedBox(width: 10),
+                  _InfoPill(
+                    icon: Icons.face_outlined,
+                    text: 'Sesuai jenis kulit',
+                    color: AppColors.lavender,
+                  ),
+                ],
               ),
               const SizedBox(height: 120),
             ],
