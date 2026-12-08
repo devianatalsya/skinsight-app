@@ -89,6 +89,8 @@ class AppStrings {
   static const String errorQuotaExceeded =
       'Batas penggunaan API tercapai. Coba lagi nanti.';
   static const String errorPermission = 'Izin akses foto ditolak.';
+  static const String errorCameraUnavailable =
+      'Kamera tidak tersedia di perangkat ini. Silakan pilih dari galeri.';
   static const String errorTimeout = 'Waktu permintaan habis. Coba lagi.';
   static const String errorInvalidResponse =
       'Format respons AI tidak valid.';

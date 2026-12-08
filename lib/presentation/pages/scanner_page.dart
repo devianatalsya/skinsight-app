@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../domain/entities/skin_type.dart';
@@ -21,6 +22,7 @@ class ScannerPage extends StatefulWidget {
 
 class _ScannerPageState extends State<ScannerPage> {
   late final ScanController _controller;
+  final ImagePicker _imagePicker = ImagePicker();
   String? _pickedImagePath;
 
   @override
@@ -33,6 +35,27 @@ class _ScannerPageState extends State<ScannerPage> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _takePhoto() async {
+    try {
+      final photo = await _imagePicker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 90,
+      );
+
+      if (!mounted) return;
+      if (photo != null) {
+        setState(() {
+          _pickedImagePath = photo.path;
+        });
+        _controller.setImagePath(photo.path);
+      }
+    } on UnsupportedError {
+      if (mounted) _showError(AppStrings.errorCameraUnavailable);
+    } catch (_) {
+      if (mounted) _showError(AppStrings.errorPermission);
+    }
   }
 
   Future<void> _pickImage() async {
@@ -162,7 +185,7 @@ class _ScannerPageState extends State<ScannerPage> {
                       children: [
                         Expanded(
                           child: SoftButton(
-                            onPressed: _pickImage,
+                            onPressed: _takePhoto,
                             outlined: true,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 16),

@@ -1,6 +1,5 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 
@@ -76,72 +75,36 @@ class FloatingNavBar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                // Small circular coral logo with white dot
-                Padding(
-                  padding: const EdgeInsets.only(left: 6, right: 6),
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: const BoxDecoration(
-                      color: AppColors.coral,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Center(
-                      child: SizedBox(
-                        width: 7,
-                        height: 7,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: AppColors.white,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
                 ...List.generate(_items.length, (index) {
                   final item = _items[index];
                   final isActive = index == currentIndex;
                   return Expanded(
-                    child: GestureDetector(
-                      onTap: () => onTap(index),
-                      behavior: HitTestBehavior.opaque,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.symmetric(
-                            horizontal: 2, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? AppColors.darkText
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
+                    child: Semantics(
+                      label: item.label,
+                      button: true,
+                      selected: isActive,
+                      child: GestureDetector(
+                        onTap: () => onTap(index),
+                        behavior: HitTestBehavior.opaque,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 4, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isActive
+                                ? AppColors.darkText
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Center(
+                            child: Icon(
                               isActive ? item.activeIcon : item.icon,
                               color: isActive
                                   ? AppColors.white
                                   : AppColors.mutedText,
-                              size: 16,
+                              size: 20,
                             ),
-                            if (isActive) ...[
-                              const SizedBox(width: 5),
-                              Flexible(
-                                child: Text(
-                                  item.label,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.outfit(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.white,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
+                          ),
                         ),
                       ),
                     ),

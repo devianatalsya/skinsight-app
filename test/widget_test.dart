@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:softly/core/constants/app_strings.dart';
 import 'package:softly/data/repositories/history_repository.dart';
@@ -6,6 +7,7 @@ import 'package:softly/domain/entities/analysis_result.dart';
 import 'package:softly/domain/entities/skin_type.dart';
 import 'package:softly/main.dart';
 import 'package:softly/presentation/controllers/scan_controller.dart';
+import 'package:softly/presentation/widgets/floating_nav_bar.dart';
 import 'package:softly/services/ai/ai_service.dart';
 import 'package:softly/services/ai/gemini_ai_service.dart';
 import 'package:softly/services/ai/mock_ai_service.dart';
@@ -134,5 +136,25 @@ void main() {
     expect(parsed.overallStatus, OverallStatus.warning);
     expect(parsed.flaggedIngredients.first.name, 'Alcohol Denat.');
     expect(parsed.confidence, 0.9);
+  });
+
+  testWidgets('FloatingNavBar renders icons only without text or coral logo',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          bottomNavigationBar: FloatingNavBar(
+            currentIndex: 0,
+            onTap: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(Text), findsNothing);
+    expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.document_scanner_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.history_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.help_outline_rounded), findsOneWidget);
   });
 }

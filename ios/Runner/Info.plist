@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>SkinSight memerlukan akses kamera untuk memotret daftar komposisi produk skincare.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SkinSight memerlukan akses galeri untuk memilih foto daftar komposisi produk skincare.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
