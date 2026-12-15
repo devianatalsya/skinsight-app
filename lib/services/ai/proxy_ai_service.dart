@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../../core/constants/app_strings.dart';
 import '../../domain/entities/analysis_result.dart';
+import '../../domain/entities/ingredient.dart';
 import '../../domain/entities/skin_type.dart';
 import 'ai_service.dart';
 import 'gemini_ai_service.dart';
@@ -37,10 +38,23 @@ class ProxyAIService implements AIService {
   Future<AnalysisResult> analyzeIngredients({
     required List<String> ingredients,
     required SkinType skinType,
+    List<Ingredient> datasetContext = const [],
   }) async {
     if (!isAvailable) {
       throw const AiServiceException(AppStrings.errorUnavailable);
     }
+
+    final verifiedFacts = datasetContext
+        .where((e) => e.hasOfficialRecord)
+        .map((e) => {
+              'inci': e.inciName ?? e.name,
+              'functions': e.ingredientFunction,
+              'documented_benefits': e.documentedBenefits,
+              'safety_information': e.safetyInformation,
+              'usage_restrictions': e.usageRestrictions,
+              'evidence_reference': e.evidenceReference,
+            })
+        .toList();
 
     try {
       final response = await _client
@@ -50,6 +64,7 @@ class ProxyAIService implements AIService {
             body: jsonEncode({
               'skinType': skinType.label,
               'ingredients': ingredients,
+              if (verifiedFacts.isNotEmpty) 'datasetContext': verifiedFacts,
             }),
           )
           .timeout(_timeout);

@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../domain/entities/analysis_result.dart';
+import '../../domain/entities/ingredient.dart';
 import '../../domain/entities/skin_type.dart';
 import 'ai_service.dart';
 
@@ -81,6 +82,7 @@ class MockAIService implements AIService {
   Future<AnalysisResult> analyzeIngredients({
     required List<String> ingredients,
     required SkinType skinType,
+    List<Ingredient> datasetContext = const [],
   }) async {
     await Future.delayed(const Duration(milliseconds: 900));
 

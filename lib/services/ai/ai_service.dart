@@ -1,4 +1,5 @@
 import '../../domain/entities/analysis_result.dart';
+import '../../domain/entities/ingredient.dart';
 import '../../domain/entities/skin_type.dart';
 
 /// Abstract contract for AI analysis providers.
@@ -18,6 +19,7 @@ abstract class AIService {
   Future<AnalysisResult> analyzeIngredients({
     required List<String> ingredients,
     required SkinType skinType,
+    List<Ingredient> datasetContext = const [],
   });
 
   /// Returns true if this provider is properly configured and ready.

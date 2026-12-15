@@ -2,17 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/utils/ingredient_explainer.dart';
 import '../../domain/entities/analysis_result.dart';
 import '../../domain/entities/ingredient.dart';
 import '../../services/service_locator.dart';
 import '../widgets/shared_widgets.dart';
 
 class IngredientDetailPage extends StatefulWidget {
-  final FlaggedIngredient flaggedIngredient;
+  final FlaggedIngredient? flaggedIngredient;
+  final BeneficialIngredient? beneficialIngredient;
+  final Ingredient? ingredient;
 
   const IngredientDetailPage({
     super.key,
-    required this.flaggedIngredient,
+    this.flaggedIngredient,
+    this.beneficialIngredient,
+    this.ingredient,
   });
 
   @override
@@ -22,15 +27,24 @@ class IngredientDetailPage extends StatefulWidget {
 class _IngredientDetailPageState extends State<IngredientDetailPage> {
   Ingredient? _knowledge;
 
+  String get _displayName =>
+      widget.flaggedIngredient?.name ??
+      widget.beneficialIngredient?.name ??
+      widget.ingredient?.name ??
+      '';
+
   @override
   void initState() {
     super.initState();
+    _knowledge = widget.ingredient;
     _loadKnowledge();
   }
 
   Future<void> _loadKnowledge() async {
-    final info = await ServiceLocator.ingredientRepository
-        .getIngredientInfo(widget.flaggedIngredient.name);
+    final name = _displayName;
+    if (name.isEmpty) return;
+    final info =
+        await ServiceLocator.ingredientRepository.getIngredientInfo(name);
     if (mounted && info != null) {
       setState(() => _knowledge = info);
     }
@@ -38,11 +52,16 @@ class _IngredientDetailPageState extends State<IngredientDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final category = _knowledge?.category;
-    final compatibility = _knowledge?.compatibility;
-    final whyItMatters =
-        _knowledge?.whyItMatters ?? widget.flaggedIngredient.reason;
-    final source = _knowledge?.source;
+    final attentionText = IngredientExplainer.buildAttentionExplanation(
+      flagged: widget.flaggedIngredient,
+      knowledge: _knowledge,
+    );
+    final functionText = IngredientExplainer.buildFunctionExplanation(
+      _knowledge,
+      fallbackBenefit: widget.beneficialIngredient?.benefitSummary,
+    );
+    final compatibilityText =
+        IngredientExplainer.buildCompatibilityExplanation(_knowledge);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -63,7 +82,7 @@ class _IngredientDetailPageState extends State<IngredientDetailPage> {
           children: [
             RevealOnAppear(
               child: Text(
-                widget.flaggedIngredient.name,
+                _displayName,
                 style: GoogleFonts.outfit(
                   fontSize: 32,
                   fontWeight: FontWeight.w700,
@@ -73,80 +92,64 @@ class _IngredientDetailPageState extends State<IngredientDetailPage> {
                 ),
               ),
             ),
-            if (category != null && category.isNotEmpty) ...[
-              const SizedBox(height: 10),
+            const SizedBox(height: 20),
+            if (attentionText != null) ...[
               RevealOnAppear(
-                delay: const Duration(milliseconds: 60),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.stone100,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    category,
-                    style: GoogleFonts.outfit(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.mutedText,
-                    ),
-                  ),
+                delay: const Duration(milliseconds: 100),
+                child: _DetailCard(
+                  label: AppStrings.attentionTitle,
+                  value: attentionText,
+                  icon: Icons.warning_amber_outlined,
+                  color: const Color(0xFFFFECE8),
                 ),
               ),
+              const SizedBox(height: 12),
             ],
-            const SizedBox(height: 20),
             RevealOnAppear(
-              delay: const Duration(milliseconds: 100),
+              delay: const Duration(milliseconds: 150),
               child: _DetailCard(
-                label: AppStrings.potentialConcern,
-                value: widget.flaggedIngredient.risk,
-                icon: Icons.warning_amber_outlined,
-                color: const Color(0xFFFFECE8),
-              ),
-            ),
-            const SizedBox(height: 10),
-            RevealOnAppear(
-              delay: const Duration(milliseconds: 160),
-              child: _DetailCard(
-                label: AppStrings.whyItMatters,
-                value: whyItMatters,
-                icon: Icons.info_outline_rounded,
+                label: AppStrings.ingredientFunctionTitle,
+                value: functionText,
+                icon: Icons.spa_outlined,
                 color: AppColors.lavender,
               ),
             ),
-            if (compatibility != null && compatibility.isNotEmpty) ...[
-              const SizedBox(height: 10),
+            if (compatibilityText != null) ...[
+              const SizedBox(height: 12),
               RevealOnAppear(
                 delay: const Duration(milliseconds: 200),
                 child: _DetailCard(
                   label: AppStrings.skinCompatibility,
-                  value: compatibility,
+                  value: compatibilityText,
                   icon: Icons.face_outlined,
                   color: AppColors.sage,
                 ),
               ),
             ],
-            if (source != null && source.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              RevealOnAppear(
-                delay: const Duration(milliseconds: 240),
-                child: _DetailCard(
-                  label: AppStrings.sourceReference,
-                  value: source,
-                  icon: Icons.menu_book_outlined,
-                  color: AppColors.stone100,
-                ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            const RevealOnAppear(
-              delay: Duration(milliseconds: 280),
-              child: _DetailCard(
-                label: AppStrings.noteLabel,
-                value: AppStrings.medicalDisclaimer,
-                icon: Icons.shield_outlined,
-                color: AppColors.sage,
+            const SizedBox(height: 24),
+            RevealOnAppear(
+              delay: const Duration(milliseconds: 250),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.noteLabel,
+                    style: GoogleFonts.outfit(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.mutedText,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    AppStrings.medicalDisclaimer,
+                    style: GoogleFonts.outfit(
+                      fontSize: 13.5,
+                      color: AppColors.mutedText,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 48),
@@ -189,21 +192,20 @@ class _DetailCard extends StatelessWidget {
               Text(
                 label,
                 style: GoogleFonts.outfit(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.mutedText,
-                  letterSpacing: 0.3,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.darkText,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
             value,
             style: GoogleFonts.outfit(
               fontSize: 15,
               color: AppColors.darkText,
-              height: 1.5,
+              height: 1.55,
             ),
           ),
         ],

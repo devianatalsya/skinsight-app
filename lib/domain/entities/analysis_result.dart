@@ -43,10 +43,45 @@ class FlaggedIngredient {
       };
 }
 
+class BeneficialIngredient {
+  final String name;
+  final String functionLabel;
+  final String benefitSummary;
+  final String? evidenceReference;
+
+  const BeneficialIngredient({
+    required this.name,
+    required this.functionLabel,
+    required this.benefitSummary,
+    this.evidenceReference,
+  });
+
+  factory BeneficialIngredient.fromJson(Map<String, dynamic> json) {
+    return BeneficialIngredient(
+      name: json['name'] as String? ?? '',
+      functionLabel: json['function'] as String? ??
+          json['function_label'] as String? ??
+          '',
+      benefitSummary: json['benefit'] as String? ??
+          json['benefit_summary'] as String? ??
+          '',
+      evidenceReference: json['evidence_reference'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'function': functionLabel,
+        'benefit': benefitSummary,
+        'evidence_reference': evidenceReference,
+      };
+}
+
 class AnalysisResult {
   final OverallStatus overallStatus;
   final String summary;
   final List<FlaggedIngredient> flaggedIngredients;
+  final List<BeneficialIngredient> beneficialIngredients;
   final List<Ingredient> detectedIngredients;
   final List<String> warnings;
   final double? confidence;
@@ -57,12 +92,38 @@ class AnalysisResult {
     required this.overallStatus,
     required this.summary,
     this.flaggedIngredients = const [],
+    this.beneficialIngredients = const [],
     this.detectedIngredients = const [],
     this.warnings = const [],
     this.confidence,
     this.rawOcrText,
     required this.analyzedAt,
   });
+
+  AnalysisResult copyWith({
+    OverallStatus? overallStatus,
+    String? summary,
+    List<FlaggedIngredient>? flaggedIngredients,
+    List<BeneficialIngredient>? beneficialIngredients,
+    List<Ingredient>? detectedIngredients,
+    List<String>? warnings,
+    double? confidence,
+    String? rawOcrText,
+    DateTime? analyzedAt,
+  }) {
+    return AnalysisResult(
+      overallStatus: overallStatus ?? this.overallStatus,
+      summary: summary ?? this.summary,
+      flaggedIngredients: flaggedIngredients ?? this.flaggedIngredients,
+      beneficialIngredients:
+          beneficialIngredients ?? this.beneficialIngredients,
+      detectedIngredients: detectedIngredients ?? this.detectedIngredients,
+      warnings: warnings ?? this.warnings,
+      confidence: confidence ?? this.confidence,
+      rawOcrText: rawOcrText ?? this.rawOcrText,
+      analyzedAt: analyzedAt ?? this.analyzedAt,
+    );
+  }
 
   factory AnalysisResult.fromJson(Map<String, dynamic> json) {
     final statusStr = json['overall_status'] as String? ?? 'safe';
@@ -79,14 +140,23 @@ class AnalysisResult {
               ?.map((e) => FlaggedIngredient.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      detectedIngredients: [],
+      beneficialIngredients: (json['beneficial_ingredients'] as List<dynamic>?)
+              ?.map((e) =>
+                  BeneficialIngredient.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      detectedIngredients: (json['detected_ingredients'] as List<dynamic>?)
+              ?.map((e) => Ingredient.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
       warnings: (json['warnings'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
       confidence: (json['confidence'] as num?)?.toDouble(),
       rawOcrText: json['raw_ocr_text'] as String?,
-      analyzedAt: DateTime.now(),
+      analyzedAt: DateTime.tryParse(json['analyzed_at'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 
@@ -95,6 +165,8 @@ class AnalysisResult {
         'summary': summary,
         'flagged_ingredients':
             flaggedIngredients.map((e) => e.toJson()).toList(),
+        'beneficial_ingredients':
+            beneficialIngredients.map((e) => e.toJson()).toList(),
         'detected_ingredients':
             detectedIngredients.map((e) => e.toJson()).toList(),
         'warnings': warnings,

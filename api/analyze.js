@@ -24,39 +24,53 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'GEMINI_API_KEY belum disetting di Vercel' });
   }
 
-  const { skinType, ingredients } = req.body || {};
+  const { skinType, ingredients, datasetContext } = req.body || {};
   if (!skinType || !Array.isArray(ingredients) || ingredients.length === 0) {
     return res.status(400).json({ error: 'skinType and ingredients are required' });
   }
 
   const endpoint = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
   const ingredientList = ingredients.map((i) => `"${String(i)}"`).join(', ');
+  const factsJson = Array.isArray(datasetContext) && datasetContext.length > 0
+    ? JSON.stringify(datasetContext)
+    : 'Tidak ada kecocokan langsung di dataset lokal.';
 
   const prompt = `
-Kamu adalah asisten informasi keamanan bahan skincare dan kosmetik. Analisis daftar bahan berikut untuk pengguna dengan jenis kulit ${skinType}.
+Kamu adalah asisten edukasi skincare yang mengolah dan menjelaskan informasi bahan berdasarkan dataset resmi (European Commission CosIng, CIR, dan SCCS) untuk pengguna awam.
 
-ATURAN PENTING:
-- JANGAN memberikan diagnosis medis.
-- Gunakan bahasa Indonesia yang informatif, tenang, dan singkat seperti "Berpotensi mengiritasi", "Perlu diperhatikan", "Kurang ideal untuk kulit sensitif", atau "Tidak ditemukan indikator risiko utama berdasarkan data yang tersedia".
-- Jangan mengklaim produk pasti aman 100% atau pasti menyebabkan penyakit.
-- Hanya tandai bahan yang memang relevan untuk jenis kulit ${skinType}.
+PERAN & ATURAN PENTING:
+- Gunakan DATA REFERENSI RESMI di bawah sebagai sumber utama fakta. JANGAN mengarang manfaat, regulasi, atau klaim ilmiah di luar data referensi.
+- JANGAN memberikan diagnosis medis dan jangan mengklaim produk 100% aman atau menyembuhkan penyakit kulit.
+- Setiap bahan HANYA BOLEH muncul SATU KALI di flagged_ingredients dan SATU KALI di beneficial_ingredients. Jika satu bahan memiliki beberapa alasan perhatian, gabungkan dalam satu penjelasan.
+- Gunakan bahasa Indonesia yang natural, sederhana, dan mudah dipahami orang awam (hindari istilah teknis seperti "humektan", "pelarut", "emollient", atau "chelating agent" tanpa penjelasan sehari-hari, dan hindari gaya laporan laboratorium).
+- Untuk setiap bahan di beneficial_ingredients, tulis 2–3 kalimat yang menjelaskan: bahan ini berguna untuk apa, apa manfaatnya bagi kulit, dan mengapa bahan ini bekerja demikian (berdasarkan referensi).
+- Untuk setiap bahan di flagged_ingredients, tulis 2–3 kalimat pada reason yang menjelaskan mengapa perlu diperhatikan, kemungkinan efeknya pada kulit, dan kapan pengguna perlu lebih berhati-hati.
 - Kembalikan HANYA JSON valid sesuai skema di bawah.
 
 Jenis kulit: ${skinType}
-Daftar bahan: [${ingredientList}]
+Daftar bahan terdeteksi: [${ingredientList}]
+Data referensi resmi (CosIng / CIR / SCCS): ${factsJson}
 
 Kembalikan JSON persis sesuai skema ini:
 {
   "overall_status": "safe|warning|caution",
-  "summary": "Satu kalimat ringkasan singkat dalam bahasa Indonesia.",
+  "summary": "Satu kalimat ringkasan singkat dalam bahasa Indonesia yang natural.",
   "flagged_ingredients": [
     {
-      "name": "Nama Bahan",
-      "risk": "Label risiko singkat (mis. Berpotensi mengiritasi)",
-      "reason": "Penjelasan satu kalimat dalam bahasa Indonesia."
+      "name": "Nama Bahan Unik",
+      "risk": "Ringkasan singkat",
+      "reason": "Penjelasan 2-3 kalimat yang natural dalam bahasa Indonesia."
     }
   ],
-  "warnings": ["Catatan singkat opsional dalam bahasa Indonesia"],
+  "beneficial_ingredients": [
+    {
+      "name": "Nama Bahan Unik",
+      "function": "",
+      "benefit": "Penjelasan 2-3 kalimat yang natural tentang kegunaan, manfaat bagi kulit, dan cara kerjanya berdasarkan dataset.",
+      "evidence_reference": "CosIng / CIR / SCCS"
+    }
+  ],
+  "warnings": ["Catatan singkat opsional dalam bahasa Indonesia yang natural"],
   "confidence": 0.85
 }
 

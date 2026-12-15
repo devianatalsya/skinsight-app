@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/utils/ingredient_explainer.dart';
 import '../../data/datasources/history_local_datasource.dart';
 import '../../data/repositories/history_repository.dart';
+import '../../data/repositories/ingredient_repository.dart';
 import '../../domain/entities/analysis_result.dart';
+import '../../domain/entities/ingredient.dart';
 import '../../domain/entities/skin_type.dart';
 import '../../services/ai/ai_service.dart';
 import '../../services/ai/gemini_ai_service.dart';
@@ -15,15 +18,19 @@ class ScanController extends ChangeNotifier {
   final AIService _aiService;
   final OcrService _ocrService;
   final HistoryRepository _historyRepository;
+  final IngredientRepository _ingredientRepository;
 
   ScanController({
     AIService? aiService,
     OcrService? ocrService,
     HistoryRepository? historyRepository,
+    IngredientRepository? ingredientRepository,
   })  : _aiService = aiService ?? ServiceLocator.aiService,
         _ocrService = ocrService ?? ServiceLocator.ocrService,
         _historyRepository = historyRepository ??
-            HistoryRepositoryImpl(HistoryLocalDataSourceImpl());
+            HistoryRepositoryImpl(HistoryLocalDataSourceImpl()),
+        _ingredientRepository =
+            ingredientRepository ?? ServiceLocator.ingredientRepository;
 
   ScanState _state = ScanState.idle;
   ScanState get state => _state;
@@ -94,12 +101,27 @@ class ScanController extends ChangeNotifier {
       }
 
       _setState(ScanState.analyzing, AppStrings.checkingCompatibility);
-      await Future.delayed(const Duration(milliseconds: 300));
+      final enriched =
+          await _ingredientRepository.enrichIngredients(_rawIngredients);
 
       _setStatus(AppStrings.almostThere);
-      final analysisResult = await _aiService.analyzeIngredients(
+      final aiResult = await _aiService.analyzeIngredients(
         ingredients: _rawIngredients,
         skinType: _skinType,
+        datasetContext: enriched,
+      );
+
+      final deduplicatedFlagged =
+          _deduplicateFlagged(aiResult.flaggedIngredients);
+      final rawBeneficial = aiResult.beneficialIngredients.isNotEmpty
+          ? aiResult.beneficialIngredients
+          : _buildDatasetBenefits(enriched);
+      final deduplicatedBeneficial = _deduplicateBeneficial(rawBeneficial);
+
+      final analysisResult = aiResult.copyWith(
+        flaggedIngredients: deduplicatedFlagged,
+        detectedIngredients: enriched,
+        beneficialIngredients: deduplicatedBeneficial,
       );
 
       _result = analysisResult;
@@ -174,5 +196,74 @@ class ScanController extends ChangeNotifier {
     _isApiKeyError = false;
     _statusMessage = '';
     notifyListeners();
+  }
+
+  List<FlaggedIngredient> _deduplicateFlagged(List<FlaggedIngredient> items) {
+    final map = <String, FlaggedIngredient>{};
+    for (final item in items) {
+      final key = item.name.toLowerCase().trim();
+      if (key.isEmpty) continue;
+      if (!map.containsKey(key)) {
+        map[key] = item;
+      } else {
+        final existing = map[key]!;
+        final existingReason = existing.reason.trim();
+        final newReason = item.reason.trim();
+        final combinedReason = newReason.isNotEmpty &&
+                !existingReason.toLowerCase().contains(newReason.toLowerCase())
+            ? (existingReason.isEmpty ? newReason : '$existingReason $newReason')
+            : existingReason;
+        map[key] = FlaggedIngredient(
+          name: existing.name,
+          risk: existing.risk.isNotEmpty ? existing.risk : item.risk,
+          reason: combinedReason,
+        );
+      }
+    }
+    return map.values.toList();
+  }
+
+  List<BeneficialIngredient> _deduplicateBeneficial(
+      List<BeneficialIngredient> items) {
+    final map = <String, BeneficialIngredient>{};
+    for (final item in items) {
+      final key = item.name.toLowerCase().trim();
+      if (key.isEmpty) continue;
+      if (!map.containsKey(key)) {
+        map[key] = item;
+      } else {
+        final existing = map[key]!;
+        if (item.benefitSummary.length > existing.benefitSummary.length) {
+          map[key] = item;
+        }
+      }
+    }
+    return map.values.toList();
+  }
+
+  List<BeneficialIngredient> _buildDatasetBenefits(
+      List<Ingredient> enriched) {
+    final results = <BeneficialIngredient>[];
+    final seen = <String>{};
+    for (final ing in enriched) {
+      final key = ing.normalizedName.toLowerCase().trim();
+      if (key.isEmpty || seen.contains(key)) continue;
+
+      if (ing.hasDocumentedBenefits ||
+          (ing.ingredientFunction.isNotEmpty && ing.potentialRisks.isEmpty)) {
+        final summary = IngredientExplainer.buildBenefitSummary(ing);
+        if (summary.isEmpty) continue;
+        seen.add(key);
+        results.add(
+          BeneficialIngredient(
+            name: ing.name,
+            functionLabel: '',
+            benefitSummary: summary,
+            evidenceReference: ing.evidenceReference,
+          ),
+        );
+      }
+    }
+    return results;
   }
 }

@@ -44,15 +44,24 @@ class AppStrings {
   static const String needsAttention = 'Waspada';
   static const String proceedWithCare = 'Perlu diperhatikan';
   static const String ingredientsToNotice = 'Bahan yang perlu diperhatikan';
+  static const String beneficialIngredientsTitle = 'Manfaat kandungan positif';
   static const String scanAgain = 'Scan lagi';
   static const String viewIngredients = 'Lihat semua bahan';
-  static const String potentialConcern = 'Potensi perhatian';
+  static const String potentialConcern = 'Perhatian';
 
   // Ingredient detail
   static const String ingredientDetailTitle = 'Detail bahan';
-  static const String whyItMatters = 'Mengapa ini penting';
-  static const String skinCompatibility = 'Kecocokan kulit';
-  static const String sourceReference = 'Sumber referensi';
+  static const String attentionTitle = 'Perhatian';
+  static const String ingredientFunctionTitle = 'Fungsi Bahan';
+  static const String inciNameLabel = 'Nama INCI & CAS';
+  static const String ingredientFunctionLabel = 'Fungsi Bahan';
+  static const String documentedBenefitsLabel = 'Manfaat Bahan';
+  static const String whyItMatters = 'Fungsi Bahan';
+  static const String skinCompatibility = 'Kecocokan Kulit';
+  static const String safetyInfoLabel = 'Evaluasi keamanan';
+  static const String usageRestrictionsLabel = 'Ketentuan & batas penggunaan';
+  static const String sourceReference = 'Organisasi & referensi ilmiah';
+  static const String unavailableInfo = 'Informasi belum tersedia pada sumber referensi.';
   static const String noteLabel = 'Catatan';
   static const String medicalDisclaimer =
       'Informasi ini bersifat edukatif dan bukan diagnosis medis. '

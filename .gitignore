@@ -51,3 +51,5 @@ local.properties
 api_config.json
 *.key
 
+# Widget Preview related
+.widget_preview/

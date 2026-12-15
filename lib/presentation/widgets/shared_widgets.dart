@@ -280,6 +280,94 @@ class FlaggedIngredientCard extends StatelessWidget {
   }
 }
 
+/// Card for displaying a beneficial ingredient with plain-language explanation.
+class BeneficialIngredientCard extends StatelessWidget {
+  final String name;
+  final String benefitSummary;
+  final VoidCallback? onTap;
+
+  const BeneficialIngredientCard({
+    super.key,
+    required this.name,
+    required this.benefitSummary,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.stone100),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF2D6A4F),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.darkText,
+                    ),
+                  ),
+                  if (benefitSummary.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      benefitSummary,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        color: AppColors.mutedText,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (onTap != null)
+              const Padding(
+                padding: EdgeInsets.only(top: 2, left: 6),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.mutedText,
+                  size: 18,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Thin grain overlay using a custom noise painter.
 class GrainOverlay extends StatelessWidget {
   const GrainOverlay({super.key});

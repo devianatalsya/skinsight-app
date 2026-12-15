@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../domain/entities/analysis_result.dart';
+import '../../domain/entities/ingredient.dart';
 import '../../domain/entities/skin_type.dart';
 import '../widgets/shared_widgets.dart';
 import 'ingredient_detail_page.dart';
@@ -43,8 +44,47 @@ class ResultPage extends StatelessWidget {
     };
   }
 
+  List<FlaggedIngredient> get _uniqueFlagged {
+    final map = <String, FlaggedIngredient>{};
+    for (final item in result.flaggedIngredients) {
+      final key = item.name.toLowerCase().trim();
+      if (key.isEmpty) continue;
+      if (!map.containsKey(key)) {
+        map[key] = item;
+      } else {
+        final existing = map[key]!;
+        final r1 = existing.reason.trim();
+        final r2 = item.reason.trim();
+        final merged = r2.isNotEmpty && !r1.toLowerCase().contains(r2.toLowerCase())
+            ? (r1.isEmpty ? r2 : '$r1 $r2')
+            : r1;
+        map[key] = FlaggedIngredient(
+          name: existing.name,
+          risk: existing.risk,
+          reason: merged,
+        );
+      }
+    }
+    return map.values.toList();
+  }
+
+  List<BeneficialIngredient> get _uniqueBeneficial {
+    final map = <String, BeneficialIngredient>{};
+    for (final item in result.beneficialIngredients) {
+      final key = item.name.toLowerCase().trim();
+      if (key.isEmpty) continue;
+      if (!map.containsKey(key) ||
+          item.benefitSummary.length > map[key]!.benefitSummary.length) {
+        map[key] = item;
+      }
+    }
+    return map.values.toList();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final flaggedList = _uniqueFlagged;
+    final beneficialList = _uniqueBeneficial;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -120,7 +160,7 @@ class ResultPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 28),
-            if (result.flaggedIngredients.isNotEmpty) ...[
+            if (flaggedList.isNotEmpty) ...[
               RevealOnAppear(
                 delay: const Duration(milliseconds: 150),
                 child: Text(
@@ -133,16 +173,19 @@ class ResultPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              ...result.flaggedIngredients.asMap().entries.map((entry) {
+              ...flaggedList.asMap().entries.map((entry) {
                 final i = entry.key;
                 final flagged = entry.value;
+                final subtitle = flagged.reason.trim().isNotEmpty
+                    ? flagged.reason.trim()
+                    : flagged.risk.trim();
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: RevealOnAppear(
                     delay: Duration(milliseconds: 200 + i * 60),
                     child: FlaggedIngredientCard(
                       name: flagged.name,
-                      risk: flagged.risk,
+                      risk: subtitle,
                       onTap: () {
                         Navigator.of(context).push(MaterialPageRoute(
                           builder: (_) => IngredientDetailPage(
@@ -156,33 +199,63 @@ class ResultPage extends StatelessWidget {
               }),
               const SizedBox(height: 20),
             ],
+            if (beneficialList.isNotEmpty) ...[
+              RevealOnAppear(
+                delay: const Duration(milliseconds: 220),
+                child: Text(
+                  AppStrings.beneficialIngredientsTitle,
+                  style: GoogleFonts.outfit(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.darkText,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ...beneficialList.asMap().entries.map((entry) {
+                final i = entry.key;
+                final beneficial = entry.value;
+                Ingredient? matched;
+                for (final ing in result.detectedIngredients) {
+                  if (ing.name.toLowerCase() == beneficial.name.toLowerCase() ||
+                      ing.normalizedName == beneficial.name.toLowerCase()) {
+                    matched = ing;
+                    break;
+                  }
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: RevealOnAppear(
+                    delay: Duration(milliseconds: 250 + i * 50),
+                    child: BeneficialIngredientCard(
+                      name: beneficial.name,
+                      benefitSummary: beneficial.benefitSummary,
+                      onTap: () {
+                        Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => IngredientDetailPage(
+                            beneficialIngredient: beneficial,
+                            ingredient: matched,
+                          ),
+                        ));
+                      },
+                    ),
+                  ),
+                );
+              }),
+              const SizedBox(height: 20),
+            ],
             if (result.warnings.isNotEmpty) ...[
               RevealOnAppear(
                 delay: const Duration(milliseconds: 300),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.stone100,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.stone200),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.info_outline_rounded,
-                          size: 16, color: AppColors.mutedText),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          result.warnings.first,
-                          style: GoogleFonts.outfit(
-                            fontSize: 13,
-                            color: AppColors.mutedText,
-                            height: 1.5,
-                          ),
-                        ),
-                      ),
-                    ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(
+                    '${AppStrings.noteLabel}: ${result.warnings.join(' ')}',
+                    style: GoogleFonts.outfit(
+                      fontSize: 13.5,
+                      color: AppColors.mutedText,
+                      height: 1.55,
+                    ),
                   ),
                 ),
               ),
