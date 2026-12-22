@@ -42,7 +42,7 @@ class _HomePageState extends State<HomePage> {
             },
             isEmbedded: true,
           ),
-          const HistoryPageContent(),
+          HistoryPageContent(isActive: _navIndex == 2),
           const FaqPage(),
         ],
       ),

@@ -16,12 +16,21 @@ class HistoryController extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  String? _errorMessage;
+  String? get errorMessage => _errorMessage;
+
   Future<void> load() async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
-    _records = await _repository.getHistory();
-    _isLoading = false;
-    notifyListeners();
+    try {
+      _records = await _repository.getHistory();
+    } catch (_) {
+      _errorMessage = 'Gagal memuat riwayat pemindaian.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   Future<void> delete(String id) async {
